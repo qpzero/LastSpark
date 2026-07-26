@@ -13,7 +13,7 @@ size = Vector2(2471, 17)
 [sub_resource type="CanvasTexture" id="CanvasTexture_jjgbg"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_8gbba"]
-size = Vector2(8589, 353)
+size = Vector2(11839, 353)
 
 [node name="Main" type="Node2D" unique_id=1470875086]
 
@@ -91,7 +91,7 @@ scale = Vector2(12.237, 0.125)
 position = Vector2(0, 1416)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="DeathZone" unique_id=1319506109]
-position = Vector2(-113.5, 544.5)
+position = Vector2(1511.5, 544.5)
 shape = SubResource("RectangleShape2D_8gbba")
 
 [node name="Player" parent="." unique_id=1904642730 instance=ExtResource("1_jjgbg")]
