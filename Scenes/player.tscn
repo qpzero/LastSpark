@@ -262,10 +262,10 @@ animations = [{
 "duration": 0.6,
 "texture": SubResource("AtlasTexture_f1ek2")
 }, {
-"duration": 0.8,
+"duration": 0.6,
 "texture": SubResource("AtlasTexture_tx1dd")
 }, {
-"duration": 1.0,
+"duration": 0.4,
 "texture": SubResource("AtlasTexture_gymyn")
 }],
 "loop": false,
@@ -287,6 +287,8 @@ gradient = SubResource("Gradient_cvnsp")
 fill = 1
 fill_from = Vector2(0.50427353, 0.4993895)
 
+[sub_resource type="CanvasTexture" id="CanvasTexture_6t5aa"]
+
 [node name="Player" type="CharacterBody2D" unique_id=1904642730]
 floor_stop_on_slope = false
 floor_snap_length = 9.0
@@ -300,10 +302,8 @@ shape = SubResource("CapsuleShape2D_cvnsp")
 position = Vector2(1, -25)
 scale = Vector2(0.325, 0.325)
 sprite_frames = SubResource("SpriteFrames_fkybt")
-animation = &"clingStart"
+animation = &"idle"
 autoplay = "idle"
-frame = 1
-frame_progress = 1.0
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1472156650]
 visible = false
@@ -327,7 +327,7 @@ disabled = true
 position = Vector2(88.00001, 2)
 scale = Vector2(0.325, 0.325)
 sprite_frames = SubResource("SpriteFrames_pu2lt")
-animation = &"hit"
+animation = &"sword"
 
 [node name="Sprite2D" type="Sprite2D" parent="attackHitbox" unique_id=790820059]
 visible = false
@@ -357,6 +357,15 @@ color = Color(1, 0.95145506, 0.72157425, 1)
 energy = 0.75
 shadow_color = Color(0.011114858, 0.006226976, 0.22585675, 0.6117647)
 texture = SubResource("GradientTexture2D_6t5aa")
+
+[node name="kusarigama" type="RayCast2D" parent="." unique_id=165456280]
+position = Vector2(0, -10)
+target_position = Vector2(500, 0)
+
+[node name="delete" type="Sprite2D" parent="kusarigama" unique_id=1919912595]
+position = Vector2(248.25, -1)
+scale = Vector2(497.5, -1)
+texture = SubResource("CanvasTexture_6t5aa")
 
 [connection signal="timeout" from="DashTimer" to="." method="_on_dash_timer_timeout"]
 [connection signal="body_entered" from="attackHitbox" to="." method="_on_attack_hitbox_body_entered"]
