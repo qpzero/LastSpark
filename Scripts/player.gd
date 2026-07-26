@@ -40,6 +40,7 @@ signal freezeFrameOver
 
 func _ready() -> void:
 	Engine.time_scale = 1.0
+	kusarigamaRay.enabled = false
 
 func _physics_process(delta: float) -> void:
 	handle_animation()
@@ -284,10 +285,21 @@ func death() -> void:
 func kusarigama() -> void:
 	kusarigamaRay.scale.x = facing
 	if HasKusarigama:
+		$kusarigama/delete.visible = kusarigamaRay.enabled
+		
 		if Input.is_action_just_pressed("kusarigama"):
 			kusarigamaRay.enabled = true
-		else:
+			await get_tree().create_timer(0.5).timeout
 			kusarigamaRay.enabled = false
+		if kusarigamaRay.is_colliding():
+			var collision = kusarigamaRay.get_collider()
+			velocity.y = 0
+			if position.x < collision.global_position.x:
+				velocity.x = 5000
+			elif position.x > collision.global_position.x:
+				velocity.x = -5000
+			kusarigamaRay.enabled = false
+		
 	
 func _on_dash_timer_timeout() -> void:
 	stopDash = true #go to the "if stopDash:" line in physics process
