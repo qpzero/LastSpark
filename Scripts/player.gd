@@ -11,6 +11,9 @@ extends CharacterBody2D
 @onready var attack_animations =$attackHitbox/AttackAnimations
 @onready var glow = $glow
 @onready var kusarigamaRay = $kusarigama
+@onready var grab_timer = $kusarigama/grabTimer
+@onready var grab_cooldown: Timer = $kusarigama/grabCooldown
+@onready var hit_cooldown: Timer = $HitCooldown
 
 
 #ability/upgrade variables 
@@ -23,7 +26,13 @@ var HasDoubleJump = true
 var is_clinging : bool = false
 var canCling = true
 var HasKusarigama = true
+var is_grabbing = false
+var kgrabbed = false
+var canGrab = true
+var grappleCollision
+var minDist
 var weapon = "sword"
+var canAttack = true
 
 #general
 const SPEED = 700.0
@@ -93,22 +102,23 @@ func _physics_process(delta: float) -> void:
 	#if the player is dashing dont add gravity or let them jump
 	if not is_dashing and not stopDash:
 		
-		kusarigama()
+		
 		
 		# Handle jump.
 		if is_on_floor():
 			jump()
 
 		# Get the input direction and handle the movement/deceleration.
-		var direction = Input.get_axis("Left", "Right")
-		if direction:
-			velocity.x = move_toward(velocity.x, direction * SPEED, SPEED/8)
-			if (direction < 0):
-				facing = -1 # left
+		if not is_grabbing:
+			var direction = Input.get_axis("Left", "Right")
+			if direction:
+				velocity.x = move_toward(velocity.x, direction * SPEED, SPEED/8)
+				if (direction < 0):
+					facing = -1 # left
+				else:
+					facing = 1 # right
 			else:
-				facing = 1 # right
-		else:
-			velocity.x = move_toward(velocity.x, 0, SPEED*0.2)
+				velocity.x = move_toward(velocity.x, 0, SPEED*0.2)
 		
 		# Wall Jump
 		if HasWallJump:
@@ -158,6 +168,8 @@ func _physics_process(delta: float) -> void:
 		# Add the gravity.
 		if not is_on_floor():
 			velocity += get_gravity() * gravMod * delta
+		
+		kusarigama()
 	#death; die if dead
 	death()
 	
@@ -198,11 +210,13 @@ func handle_attack() -> void:
 	
 	$attackHitbox/CollisionPolygon2D.disabled = true
 	
-	if Input.is_action_just_pressed("Attack"):
+	if Input.is_action_just_pressed("Attack") and canAttack:
 		$attackHitbox/CollisionPolygon2D.disabled = false
 		attack_timer.start()
 		attack_animations.play("sword")
 		attack_animations.visible = true
+		hit_cooldown.start()
+		canAttack = false
 	
 	if attack_timer.time_left > 0:
 		attack_animations.visible = true
@@ -285,22 +299,111 @@ func death() -> void:
 		position = lastRespawnPoint
 
 func kusarigama() -> void:
-	kusarigamaRay.scale.x = facing
+	#rotate kusarigama
+	
+	if not (is_grabbing or kgrabbed):
+		if Input.is_action_pressed("Right") and Input.is_action_pressed("Up"):
+			kusarigamaRay.rotation_degrees = -45
+			minDist = 60
+		elif Input.is_action_pressed("Left") and  Input.is_action_pressed("Up"):
+			kusarigamaRay.rotation_degrees = -135
+			minDist = 60
+		elif Input.is_action_pressed("Right") and Input.is_action_pressed("Down"):
+			kusarigamaRay.rotation_degrees = 45
+			minDist = 40
+		elif Input.is_action_pressed("Left") and Input.is_action_pressed("Down"):
+			kusarigamaRay.rotation_degrees = 135
+			minDist = 40
+		elif Input.is_action_pressed("Right"):
+			kusarigamaRay.rotation_degrees = 0
+			minDist = 20
+		elif Input.is_action_pressed("Left"):
+			kusarigamaRay.rotation_degrees = 180
+			minDist = 20
+		elif Input.is_action_pressed("Up"):
+			kusarigamaRay.rotation_degrees = -90
+			minDist = 60
+		elif Input.is_action_pressed("Down"):
+			kusarigamaRay.rotation_degrees = 90
+			minDist = 30
+		elif facing == -1 :
+			kusarigamaRay.rotation_degrees = 180
+			minDist = 20
+		else:
+			kusarigamaRay.rotation_degrees = 0
+			minDist = 20
+	
+	#make sure you actually unlocked it before letting you use
 	if HasKusarigama:
-		$kusarigama/delete.visible = kusarigamaRay.enabled
+		$kusarigama/delete.visible = kusarigamaRay.enabled #delete this line once animation added
+		#start launching kusarigama
 		
-		if Input.is_action_just_pressed("kusarigama"):
+		if Input.is_action_just_pressed("kusarigama") and canGrab and not is_grabbing and MP >= 20:
 			kusarigamaRay.enabled = true
-			await get_tree().create_timer(0.5).timeout
-			kusarigamaRay.enabled = false
-		if kusarigamaRay.is_colliding():
-			var collision = kusarigamaRay.get_collider()
-			velocity.y = 0
-			if position.x < collision.global_position.x:
-				velocity.x = 5000
-			elif position.x > collision.global_position.x:
-				velocity.x = -5000
-			kusarigamaRay.enabled = false
+			MP -= 20
+			kusarigamaRay.scale.x = 0.05
+			grab_timer.start()
+			is_grabbing = true
+		
+		
+		#make the length of the collision of the grab extend by 0.2 every frame until full size
+		if is_grabbing == true:
+			velocity = Vector2.ZERO
+			if grab_timer.time_left > 0:
+				kusarigamaRay.scale.x +=0.2
+			if kusarigamaRay.scale.x >= 1:
+				kusarigamaRay.scale.x = 1
+				
+		#handle collision and pulling in player
+		
+		if kusarigamaRay.is_colliding() and not kgrabbed:
+			grappleCollision = kusarigamaRay.get_collision_point()
+			grab_timer.paused = true
+			kgrabbed = true
+		if kgrabbed:
+			if grappleCollision is Vector2:
+				var distance = sqrt((grappleCollision.x-position.x)**2 +(grappleCollision.y - position.y)**2)
+				kusarigamaRay.scale.x = distance/500
+				if distance < minDist:
+					is_clinging = true
+					kusarigamaRay.enabled = false
+					grab_timer.paused = false
+					kgrabbed = false
+				else:
+					#position.x = move_toward(position.x, collision.global_position.x, 100)
+					
+					if kusarigamaRay.rotation_degrees == 0:
+						velocity.x = 3000
+					elif kusarigamaRay.rotation_degrees == 180:
+						velocity.x = -3000
+					elif kusarigamaRay.rotation_degrees == -90:
+						velocity.y = -3000
+					elif kusarigamaRay.rotation_degrees == 90:
+						velocity.y = 3000
+					elif kusarigamaRay.rotation_degrees == -45:
+						velocity.x = 1
+						velocity.y = -1
+						velocity = velocity.normalized()*3000
+					elif kusarigamaRay.rotation_degrees == -135:
+						velocity.x = -1
+						velocity.y = -1
+						velocity = velocity.normalized()*3000
+					elif kusarigamaRay.rotation_degrees == 45:
+						velocity.x = 1
+						velocity.y = 1
+						velocity = velocity.normalized()*3000
+					elif kusarigamaRay.rotation_degrees == 135:
+						velocity.x = -1
+						velocity.y = 1
+						velocity = velocity.normalized()*3000
+						
+					
+					
+			else:
+				kusarigamaRay.enabled = false
+				grab_timer.paused = false
+				kgrabbed = false
+			
 		
 	
 func _on_dash_timer_timeout() -> void:
@@ -332,3 +435,18 @@ func freezeFrame(timescale: float, duration: float) -> void:
 	await get_tree().create_timer(duration,true, false, true).timeout
 	Engine.time_scale= 1.0
 	freezeFrameOver.emit()
+
+
+func _on_grab_cooldown_timeout() -> void:
+	canGrab = true
+
+#when grabtimer ends, turn off kusarigamas collision and is_grabbing and start cooldown timer
+func _on_grab_timer_timeout() -> void:
+	is_grabbing = false
+	kusarigamaRay.enabled = false
+	grab_cooldown.start()
+	canGrab = false
+
+
+func _on_hit_cooldown_timeout() -> void:
+	canAttack = true

@@ -5,7 +5,7 @@
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_cvnsp"]
 radius = 17.0
-height = 60.0
+height = 78.0
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_fd4e3"]
 atlas = ExtResource("2_cvnsp")
@@ -103,7 +103,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_igrcy")
 }],
-"loop": false,
+"loop": 0,
 "name": &"ascend to fall",
 "speed": 10.0
 }, {
@@ -117,7 +117,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_olqyp")
 }],
-"loop": true,
+"loop": 1,
 "name": &"ascending",
 "speed": 10.0
 }, {
@@ -128,7 +128,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_y6uwr")
 }],
-"loop": false,
+"loop": 0,
 "name": &"clingStart",
 "speed": 5.0
 }, {
@@ -139,7 +139,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_ypfnu")
 }],
-"loop": true,
+"loop": 1,
 "name": &"clinging",
 "speed": 5.0
 }, {
@@ -147,7 +147,7 @@ animations = [{
 "duration": 1.5,
 "texture": SubResource("AtlasTexture_pu2lt")
 }],
-"loop": false,
+"loop": 0,
 "name": &"dash",
 "speed": 5.0
 }, {
@@ -158,7 +158,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_bi64h")
 }],
-"loop": true,
+"loop": 1,
 "name": &"falling",
 "speed": 5.0
 }, {
@@ -169,7 +169,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_vgqql")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle",
 "speed": 5.0
 }, {
@@ -183,7 +183,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_0gysh")
 }],
-"loop": false,
+"loop": 0,
 "name": &"jump",
 "speed": 16.0
 }, {
@@ -197,7 +197,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_x3wgy")
 }],
-"loop": true,
+"loop": 1,
 "name": &"walk",
 "speed": 5.0
 }]
@@ -248,7 +248,7 @@ animations = [{
 "duration": 5.0,
 "texture": SubResource("AtlasTexture_h4iuc")
 }],
-"loop": true,
+"loop": 1,
 "name": &"hit",
 "speed": 20.0
 }, {
@@ -268,7 +268,7 @@ animations = [{
 "duration": 0.4,
 "texture": SubResource("AtlasTexture_gymyn")
 }],
-"loop": false,
+"loop": 0,
 "name": &"sword",
 "speed": 20.0
 }]
@@ -295,7 +295,7 @@ floor_snap_length = 9.0
 script = ExtResource("1_v0iea")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1154763499]
-position = Vector2(0, -6)
+position = Vector2(0, -15)
 shape = SubResource("CapsuleShape2D_cvnsp")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=989641250]
@@ -310,6 +310,10 @@ visible = false
 position = Vector2(-1.4305115e-06, 2.1457672e-06)
 scale = Vector2(47.999996, 48)
 texture = SubResource("CanvasTexture_v0iea")
+
+[node name="HitCooldown" type="Timer" parent="." unique_id=45246194]
+wait_time = 0.5
+one_shot = true
 
 [node name="DashTimer" type="Timer" parent="." unique_id=1112280688]
 wait_time = 0.1
@@ -341,6 +345,7 @@ wait_time = 0.25
 one_shot = true
 
 [node name="damageHitbox" type="Area2D" parent="." unique_id=96676685]
+visible = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="damageHitbox" unique_id=1302304440]
 position = Vector2(0, -6)
@@ -367,6 +372,17 @@ position = Vector2(248.25, -1)
 scale = Vector2(497.5, -1)
 texture = SubResource("CanvasTexture_6t5aa")
 
+[node name="grabTimer" type="Timer" parent="kusarigama" unique_id=697711893]
+wait_time = 0.3
+one_shot = true
+
+[node name="grabCooldown" type="Timer" parent="kusarigama" unique_id=255130126]
+wait_time = 0.2
+one_shot = true
+
+[connection signal="timeout" from="HitCooldown" to="." method="_on_hit_cooldown_timeout"]
 [connection signal="timeout" from="DashTimer" to="." method="_on_dash_timer_timeout"]
 [connection signal="body_entered" from="attackHitbox" to="." method="_on_attack_hitbox_body_entered"]
 [connection signal="body_entered" from="damageHitbox" to="." method="_on_damage_hitbox_body_entered"]
+[connection signal="timeout" from="kusarigama/grabTimer" to="." method="_on_grab_timer_timeout"]
+[connection signal="timeout" from="kusarigama/grabCooldown" to="." method="_on_grab_cooldown_timeout"]
