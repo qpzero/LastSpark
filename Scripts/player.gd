@@ -52,6 +52,7 @@ func _physics_process(delta: float) -> void:
 	#variable jump height 
 	if velocity.y<0:
 		gravMod = 0.9
+		gravMod = 0.8
 	else:
 		gravMod = move_toward(gravMod, 1.5, 0.1)
 	if Input.is_action_just_released("Jump") and velocity.y < 0:
@@ -216,7 +217,6 @@ func _on_attack_hitbox_body_entered(body: Node2D) -> void:
 			if body.is_in_group("pogoable"):
 				velocity.y = -600
 				Dashes = 2
-
 				canDoubleJump = true
 			attack_animations.play("hit")
 		elif attack_hitbox.rotation_degrees*facing == -90:
