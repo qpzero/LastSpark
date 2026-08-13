@@ -1,0 +1,32 @@
+[gd_resource type="BehaviorTree" format=3 uid="uid://bkpr7y55m2oyw"]
+
+[sub_resource type="BlackboardPlan" id="BlackboardPlan_pif0q"]
+
+[sub_resource type="BTCheckTrigger" id="BTCheckTrigger_ld2j0"]
+custom_name = "Is Player In Range?"
+
+[sub_resource type="BTCheckTrigger" id="BTCheckTrigger_7nfho"]
+custom_name = "Is Player Close?"
+
+[sub_resource type="BTSequence" id="BTSequence_2pyb8"]
+custom_name = "Charge"
+children = [SubResource("BTCheckTrigger_7nfho")]
+
+[sub_resource type="BTSequence" id="BTSequence_8biql"]
+custom_name = "Projectile"
+
+[sub_resource type="BTSelector" id="BTSelector_rcidp"]
+custom_name = "Choose Attack"
+children = [SubResource("BTSequence_2pyb8"), SubResource("BTSequence_8biql")]
+
+[sub_resource type="BTSequence" id="BTSequence_xfjde"]
+custom_name = "Select Behavior"
+children = [SubResource("BTCheckTrigger_ld2j0"), SubResource("BTSelector_rcidp")]
+
+[sub_resource type="BTSelector" id="BTSelector_4ud7w"]
+custom_name = "Main"
+children = [SubResource("BTSequence_xfjde")]
+
+[resource]
+blackboard_plan = SubResource("BlackboardPlan_pif0q")
+root_task = SubResource("BTSelector_4ud7w")

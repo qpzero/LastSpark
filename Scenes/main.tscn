@@ -16,6 +16,8 @@ size = Vector2(2471, 17)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_8gbba"]
 size = Vector2(11839, 353)
 
+[sub_resource type="BlackboardPlan" id="BlackboardPlan_kry3j"]
+
 [node name="Main" type="Node2D" unique_id=1470875086]
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1133279489]
@@ -111,5 +113,8 @@ metadata/_edit_lock_ = true
 
 [node name="flyingEnemy" parent="." unique_id=726705134 instance=ExtResource("5_kry3j")]
 position = Vector2(897, 994)
+
+[node name="groundPatrolTurret" type="BTPlayer" parent="." unique_id=869051890]
+blackboard_plan = SubResource("BlackboardPlan_kry3j")
 
 [connection signal="body_entered" from="DeathZone" to="Player" method="_on_death_zone_body_entered"]
