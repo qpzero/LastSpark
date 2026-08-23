@@ -4,8 +4,8 @@
 
 [sub_resource type="CanvasTexture" id="CanvasTexture_cuqbr"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_cuqbr"]
-size = Vector2(48, 48)
+[sub_resource type="CircleShape2D" id="CircleShape2D_7fs2n"]
+radius = 19.0
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_0psbn"]
 size = Vector2(48, 48)
@@ -19,7 +19,7 @@ scale = Vector2(48, 48)
 texture = SubResource("CanvasTexture_cuqbr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=839431487]
-shape = SubResource("RectangleShape2D_cuqbr")
+shape = SubResource("CircleShape2D_7fs2n")
 
 [node name="RayCast2D" type="RayCast2D" parent="." unique_id=1607413851]
 target_position = Vector2(128, 0)

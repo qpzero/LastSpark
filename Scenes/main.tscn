@@ -86,6 +86,22 @@ scale = Vector2(12.237, 0.125)
 position = Vector2(1320, -42.577026)
 scale = Vector2(9.736821, 2.3183718)
 
+[node name="Object9" parent="environment" unique_id=556291378 instance=ExtResource("2_bo1nx")]
+position = Vector2(724, -346.77875)
+scale = Vector2(0.4738061, 2.7479)
+
+[node name="Object10" parent="environment" unique_id=926101214 instance=ExtResource("2_bo1nx")]
+position = Vector2(1883.9999, -372.54898)
+scale = Vector2(0.5422407, 2.9583826)
+
+[node name="Object11" parent="environment" unique_id=1960768502 instance=ExtResource("2_bo1nx")]
+position = Vector2(1312, -537.2549)
+scale = Vector2(9.4000025, 0.3053221)
+
+[node name="Object12" parent="environment" unique_id=311109404 instance=ExtResource("2_bo1nx")]
+position = Vector2(1322, -245.37816)
+scale = Vector2(1.9200001, 2.2100835)
+
 [node name="DeathZone" type="Area2D" parent="." unique_id=1962226857]
 position = Vector2(0, 1416)
 
@@ -94,7 +110,7 @@ position = Vector2(1511.5, 544.5)
 shape = SubResource("RectangleShape2D_8gbba")
 
 [node name="Player" parent="." unique_id=1904642730 instance=ExtResource("1_jjgbg")]
-position = Vector2(1149, 1241)
+position = Vector2(3164, 736)
 
 [node name="Camera2D" type="Camera2D" parent="Player" unique_id=806385919]
 zoom = Vector2(1.5, 1.5)
@@ -110,6 +126,6 @@ script = ExtResource("3_jjvhh")
 metadata/_edit_lock_ = true
 
 [node name="flyingEnemy" parent="." unique_id=726705134 instance=ExtResource("5_kry3j")]
-position = Vector2(897, 994)
+position = Vector2(2552, 683)
 
 [connection signal="body_entered" from="DeathZone" to="Player" method="_on_death_zone_body_entered"]
